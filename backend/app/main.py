@@ -19,7 +19,7 @@ async def lifespan(app: FastAPI):
         print("\n[Aurelius AI] Missing API keys (no Docker needed):")
         for key in status["missing_required"]:
             print(f"   - {key}")
-        print("   See GPT_SETUP_MASTER.md\n")
+        print("   See RUN.md\n")
     else:
         print("\n[Aurelius AI] Ready - SQLite initialized (no Docker)\n")
     yield
@@ -33,9 +33,13 @@ def create_app() -> FastAPI:
         version="2.0.0",
         lifespan=lifespan,
     )
+    allowed_origins = {"http://localhost:3000", "http://127.0.0.1:3000"}
+    if settings.frontend_url:
+        allowed_origins.add(settings.frontend_url.rstrip("/"))
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[settings.frontend_url, "http://localhost:3000"],
+        allow_origins=list(allowed_origins),
+        allow_origin_regex=r"https://.*\.vercel\.app",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
